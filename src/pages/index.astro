@@ -1,16 +1,30 @@
 ---
----
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+const writeups = (await getCollection('writeups')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+---
+<BaseLayout title="CTF Writeups">
+  <header>
+    <h1>Writeups</h1>
+    <p class="meta">Personal archive of interesting stuff</p>
+  </header>
+
+  <main>
+    {writeups.map((post) => (
+      <div class="card">
+        <div>
+          <a href={`${import.meta.env.BASE_URL}writeups/${post.id}/`}>
+            <strong>{post.data.title}</strong>
+          </a>
+          <div class="meta">{post.data.ctf} • {post.data.category}</div>
+        </div>
+        <span class="meta">
+          {post.data.date.toISOString().split('T')[0]}
+        </span>
+      </div>
+    ))}
+  </main>
+</BaseLayout>
